@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PCA &amp; t-SNE Retinal Feature Visualization | Explainable Diabetic Retinopathy Screening</title>
+  
+  <!-- Fonts & CDNs with local fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script src="https://cdn.plot.ly/plotly-2.29.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-icon">
+          <!-- Fixed medical eye icon with strict dimensions -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+            <circle cx="12" cy="12" r="3.2" fill="rgba(56, 189, 248, 0.4)"></circle>
+            <circle cx="12" cy="12" r="1.2" fill="#fff"></circle>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>RetinaVision AI &bull; Feature Manifolds</h1>
+          <span>Explainable Diabetic Retinopathy Screening via PCA &amp; t-SNE</span>
+        </div>
+      </div>
+      
+      <div class="header-badges">
+        <span class="badge-tag">Clinical AI Decision Support</span>
+        <div class="badge-status">
+          <span class="pulse-dot"></span>
+          <span>Pipeline Online</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="tab-explorer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="m4.93 4.93 4.24 4.24"></path><path d="m14.83 9.17 4.24-4.24"></path><path d="m14.83 14.83 4.24 4.24"></path><path d="m9.17 14.83-4.24 4.24"></path></svg>
+      Manifold Explorer (2D / 3D)
+    </button>
+    <button class="tab-btn" data-tab="tab-gallery">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>
+      Retinal Fundus Image Gallery
+    </button>
+    <button class="tab-btn" data-tab="tab-numerical">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+      Numerical Clinical Screening
+    </button>
+    <button class="tab-btn" data-tab="tab-screening">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>
+      Image Upload Screening
+    </button>
+    <button class="tab-btn" data-tab="tab-evaluation">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
+      Objective 3: Separation Evaluation
+    </button>
+    <button class="tab-btn" data-tab="tab-biomarkers">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+      Clinical Biomarkers &amp; Math
+    </button>
+    <button class="tab-btn" data-tab="tab-thesis">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path><path d="M6 6h10M6 10h10M6 14h6"></path></svg>
+      Clinical Protocol &amp; Verification
+    </button>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main>
+
+    <!-- ==================== TAB 1: MANIFOLD EXPLORER ==================== -->
+    <div id="tab-explorer" class="tab-content active">
+
+      <!-- Visual Hero Banner with Live Fundus Scanner -->
+      <div class="hero-banner">
+        <div class="hero-title">
+          <h2>Explainable Retinal Feature Manifolds</h2>
+          <p>
+            Unsupervised high-dimensional biomarker extraction and non-linear manifold learning for transparent Diabetic Retinopathy (DR) grading. Preserving pathophysiological trajectory across 38 retinal dimensions.
+          </p>
+          <div class="hero-stats">
+            <div class="stat-item">
+              <span class="stat-num">150</span>
+              <span class="stat-label">Retinal Scans</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-num">38</span>
+              <span class="stat-label">Biomarkers</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-num">5</span>
+              <span class="stat-label">ETDRS Grades</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-num">78.7%</span>
+              <span class="stat-label">k-NN Purity</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-retina-container">
+            <img id="heroRetinaImg" class="hero-retina-img" src="assets/showcase_grade_2.png" alt="Retinal Fundus Scan">
+            <div class="reticle-scanline"></div>
+            <div class="reticle-circle"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Manifold Workspace -->
+      <div class="grid-cols-12">
+        
+        <!-- Left: Interactive Scatter Plot Canvas -->
+        <div class="col-span-8">
+          <div class="glass-panel" style="padding: 1.25rem;">
+            
+            <!-- Toolbar -->
+            <div class="toolbar">
+              <!-- Space Toggle -->
+              <div class="toolbar-group">
+                <span style="font-size:0.8rem; color:var(--text-secondary); font-weight:600;">Algorithm:</span>
+                <div class="btn-pill-group">
+                  <button class="btn-pill btn-space active" data-space="tsne">t-SNE Manifold</button>
+                  <button class="btn-pill btn-space" data-space="pca">PCA Linear</button>
+                </div>
+              </div>
+
+              <!-- Dimensions Toggle -->
+              <div class="toolbar-group">
+                <span style="font-size:0.8rem; color:var(--text-secondary); font-weight:600;">View:</span>
+                <div class="btn-pill-group">
+                  <button class="btn-pill btn-dim active" data-dim="2d">2D Plane</button>
+                  <button class="btn-pill btn-dim" data-dim="3d">3D Orbit</button>
+                </div>
+              </div>
+
+              <!-- Retinal Severity Filter -->
+              <div class="toolbar-group legend-pills">
+                <div class="grade-pill active" data-grade="0" style="color:var(--grade-0); border:1px solid rgba(16,185,129,0.4); background:rgba(16,185,129,0.1);">
+                  <span class="grade-dot" style="background:var(--grade-0)"></span> Grade 0
+                </div>
+                <div class="grade-pill active" data-grade="1" style="color:var(--grade-1); border:1px solid rgba(6,182,212,0.4); background:rgba(6,182,212,0.1);">
+                  <span class="grade-dot" style="background:var(--grade-1)"></span> Grade 1
+                </div>
+                <div class="grade-pill active" data-grade="2" style="color:var(--grade-2); border:1px solid rgba(245,158,11,0.4); background:rgba(245,158,11,0.1);">
+                  <span class="grade-dot" style="background:var(--grade-2)"></span> Grade 2
+                </div>
+                <div class="grade-pill active" data-grade="3" style="color:var(--grade-3); border:1px solid rgba(249,115,22,0.4); background:rgba(249,115,22,0.1);">
+                  <span class="grade-dot" style="background:var(--grade-3)"></span> Grade 3
+                </div>
+                <div class="grade-pill active" data-grade="4" style="color:var(--grade-4); border:1px solid rgba(239,68,68,0.4); background:rgba(239,68,68,0.1);">
+                  <span class="grade-dot" style="background:var(--grade-4)"></span> Grade 4
+                </div>
+              </div>
+            </div>
+
+            <!-- Plotly / Canvas Container -->
+            <div class="plot-container">
+              <div id="manifoldPlot"></div>
+
+              <!-- Quick Hover Card with Real Fundus Thumbnail -->
+              <div id="hoverPatientCard" class="hover-patient-card">
+                <div class="hover-card-header">
+                  <img id="hoverThumb" class="hover-card-thumb" src="assets/showcase_grade_0.png" alt="Fundus">
+                  <div class="hover-card-title">
+                    <h4 id="hoverPatientId">RET-1001</h4>
+                    <span id="hoverPatientGrade">No DR (Grade 0)</span>
+                  </div>
+                </div>
+                <div class="hover-card-metrics">
+                  <div><span>Age:</span> <strong id="hoverAge">54 yrs</strong></div>
+                  <div><span>HbA1c:</span> <strong id="hoverHba1c">6.2%</strong></div>
+                  <div><span>MAs:</span> <strong id="hoverMA">2</strong></div>
+                  <div><span>Hemorrhage:</span> <strong id="hoverHM">0.1%</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:0.75rem; font-size:0.75rem; color:var(--text-muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+              <span>💡 <strong>Tip:</strong> Hover over any marker for instant retinal preview. Click to inspect complete patient diagnostic records.</span>
+              <span>150 Retinal Fundus Scans &bull; 38-D Numerical Biomarkers</span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Right: Control Panel & Hyperparameters -->
+        <div class="col-span-4">
+          <div class="control-panel">
+            
+            <!-- Hyperparameters Card -->
+            <div class="glass-panel">
+              <h3 style="font-size:1rem; font-weight:600; margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                t-SNE Hyperparameter Tuning
+              </h3>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>Perplexity (Neighborhood Scale)</span>
+                  <strong id="perpValue">25</strong>
+                </div>
+                <input type="range" id="perpSlider" min="5" max="45" value="25" step="1">
+              </div>
+
+              <div style="margin-top:1rem; display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; font-size:0.75rem;">
+                <div>
+                  <span style="color:var(--text-muted);">Learning Rate:</span>
+                  <div style="color:#e2e8f0; font-weight:600;">Adaptive (auto)</div>
+                </div>
+                <div>
+                  <span style="color:var(--text-muted);">Iterations:</span>
+                  <div style="color:#e2e8f0; font-weight:600;">1000 steps</div>
+                </div>
+              </div>
+
+              <button id="btnRecomputeTsne" class="btn-action" style="width:100%; margin-top:1.25rem;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 21h5v-5"></path></svg>
+                <span>Recompute t-SNE Manifold</span>
+              </button>
+            </div>
+
+            <!-- Clinical Severity Grades Legend -->
+            <div class="glass-panel">
+              <h3 style="font-size:0.95rem; font-weight:600; margin-bottom:0.75rem; color:#cbd5e1;">
+                Clinical Diabetic Retinopathy Scale
+              </h3>
+              <div style="display:flex; flex-direction:column; gap:0.5rem; font-size:0.8rem;">
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <span style="width:10px; height:10px; border-radius:50%; background:var(--grade-0); flex-shrink:0;"></span>
+                  <div><strong>Grade 0:</strong> Normal (Clean fundus, no lesions)</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <span style="width:10px; height:10px; border-radius:50%; background:var(--grade-1); flex-shrink:0;"></span>
+                  <div><strong>Grade 1:</strong> Mild NPDR (Microaneurysms only)</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <span style="width:10px; height:10px; border-radius:50%; background:var(--grade-2); flex-shrink:0;"></span>
+                  <div><strong>Grade 2:</strong> Moderate NPDR (MAs, HMs, Exudates)</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <span style="width:10px; height:10px; border-radius:50%; background:var(--grade-3); flex-shrink:0;"></span>
+                  <div><strong>Grade 3:</strong> Severe NPDR (4-quadrant hemorrhages)</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <span style="width:10px; height:10px; border-radius:50%; background:var(--grade-4); flex-shrink:0;"></span>
+                  <div><strong>Grade 4:</strong> Proliferative DR (Neovascularization)</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: RETINAL FUNDUS IMAGE GALLERY ==================== -->
+    <div id="tab-gallery" class="tab-content">
+      <div class="glass-panel" style="margin-bottom:1.5rem;">
+        <h2 style="font-size:1.35rem; font-weight:700; color:#f8fafc; margin-bottom:0.5rem;">
+          Clinical Retinal Fundus Showcase &amp; Lesion Atlas
+        </h2>
+        <p style="color:var(--text-secondary); font-size:0.875rem;">
+          High-resolution retinal fundus photography across all 5 clinical Diabetic Retinopathy severity grades. Click any fundus image to immediately load it into the live screening manifold!
+        </p>
+
+        <!-- 5 Showcase Fundus Cards -->
+        <div class="gallery-grid">
+          
+          <!-- Grade 0 -->
+          <div class="fundus-card" data-grade="0">
+            <span class="status-pill-mini status-low" style="margin-bottom:0.5rem;">Grade 0 &bull; Normal</span>
+            <img id="showcaseImg0" class="fundus-card-img" src="assets/showcase_grade_0.png" alt="Grade 0 Retina">
+            <h4>Pristine Retina</h4>
+            <p>Clear optic disc, uniform macula, smooth branching arcade vessels, zero microaneurysms.</p>
+            <button class="btn-action" style="width:100%; padding:0.45rem; font-size:0.75rem;">Screen Sample &rarr;</button>
+          </div>
+
+          <!-- Grade 1 -->
+          <div class="fundus-card" data-grade="1">
+            <span class="status-pill-mini status-low" style="margin-bottom:0.5rem;">Grade 1 &bull; Mild NPDR</span>
+            <img id="showcaseImg1" class="fundus-card-img" src="assets/showcase_grade_1.png" alt="Grade 1 Retina">
+            <h4>Early Capillary Loss</h4>
+            <p>Tiny punctate microaneurysms (3-6 lesions) resulting from pericyte loss. Sharp fovea.</p>
+            <button class="btn-action" style="width:100%; padding:0.45rem; font-size:0.75rem;">Screen Sample &rarr;</button>
+          </div>
+
+          <!-- Grade 2 -->
+          <div class="fundus-card" data-grade="2">
+            <span class="status-pill-mini status-moderate" style="margin-bottom:0.5rem;">Grade 2 &bull; Moderate NPDR</span>
+            <img id="showcaseImg2" class="fundus-card-img" src="assets/showcase_grade_2.png" alt="Grade 2 Retina">
+            <h4>Lipids &amp; Hemorrhages</h4>
+            <p>Numerous microaneurysms, blot hemorrhages, yellowish hard exudate lipid deposits.</p>
+            <button class="btn-action" style="width:100%; padding:0.45rem; font-size:0.75rem;">Screen Sample &rarr;</button>
+          </div>
+
+          <!-- Grade 3 -->
+          <div class="fundus-card" data-grade="3">
+            <span class="status-pill-mini status-high" style="margin-bottom:0.5rem;">Grade 3 &bull; Severe NPDR</span>
+            <img id="showcaseImg3" class="fundus-card-img" src="assets/showcase_grade_3.png" alt="Grade 3 Retina">
+            <h4>4-Quadrant Involvement</h4>
+            <p>Severe blot hemorrhages in all quadrants, cotton wool spots, and venous dilation.</p>
+            <button class="btn-action" style="width:100%; padding:0.45rem; font-size:0.75rem;">Screen Sample &rarr;</button>
+          </div>
+
+          <!-- Grade 4 -->
+          <div class="fundus-card" data-grade="4">
+            <span class="status-pill-mini status-high" style="margin-bottom:0.5rem; background:rgba(239,68,68,0.2); color:#f87171;">Grade 4 &bull; Proliferative DR</span>
+            <img id="showcaseImg4" class="fundus-card-img" src="assets/showcase_grade_4.png" alt="Grade 4 Retina">
+            <h4>Neovascularization</h4>
+            <p>Tangled abnormal vessel fronds (NVD/NVE), preretinal/vitreous hemorrhages, fibrous proliferation.</p>
+            <button class="btn-action" style="width:100%; padding:0.45rem; font-size:0.75rem;">Screen Sample &rarr;</button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Microscopic Lesion Atlas -->
+      <div class="glass-panel">
+        <h3 style="font-size:1.1rem; font-weight:600; color:#cbd5e1; margin-bottom:0.75rem;">
+          Microscopic Lesion Atlas (Extracted Pathological Hallmarks)
+        </h3>
+        <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:1rem;">
+          Close-up morphology of key retinal biomarkers segmented and parameterized by the 38-D feature extraction pipeline.
+        </p>
+
+        <div class="lesion-atlas-grid">
+          
+          <div class="lesion-atlas-item">
+            <img class="lesion-thumb" src="assets/crop_microaneurysm.png" alt="Microaneurysm">
+            <div class="lesion-info">
+              <h5>Microaneurysms</h5>
+              <span>Dark red punctate spots (Bottom-hat filter)</span>
+            </div>
+          </div>
+
+          <div class="lesion-atlas-item">
+            <img class="lesion-thumb" src="assets/crop_hard_exudate.png" alt="Hard Exudate">
+            <div class="lesion-info">
+              <h5>Hard Exudates</h5>
+              <span>Crystalline yellow lipids (Top-hat L*a*b*)</span>
+            </div>
+          </div>
+
+          <div class="lesion-atlas-item">
+            <img class="lesion-thumb" src="assets/crop_hemorrhage.png" alt="Hemorrhage">
+            <div class="lesion-info">
+              <h5>Blot Hemorrhages</h5>
+              <span>Deep capillary rupture in nuclear layer</span>
+            </div>
+          </div>
+
+          <div class="lesion-atlas-item">
+            <img class="lesion-thumb" src="assets/crop_cotton_wool.png" alt="Cotton Wool Spot">
+            <div class="lesion-info">
+              <h5>Cotton Wool Spots</h5>
+              <span>Pale axoplasmic flow nerve infarcts</span>
+            </div>
+          </div>
+
+          <div class="lesion-atlas-item">
+            <img class="lesion-thumb" src="assets/crop_neovascular.png" alt="Neovascularization">
+            <div class="lesion-info">
+              <h5>Neovascularization</h5>
+              <span>Aberrant fragile vessels (VEGF-driven)</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: NEW NUMERICAL CLINICAL SCREENING (NO PHOTO NEEDED) ==================== -->
+    <div id="tab-numerical" class="tab-content">
+      <div class="grid-cols-12">
+        
+        <!-- Left Column: Patient Biomarkers & Vitals Input Form -->
+        <div class="col-span-6">
+          <div class="glass-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+              <h3 style="font-size:1.15rem; font-weight:700; color:#f8fafc; display:flex; align-items:center; gap:0.5rem;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                Numerical Patient Telemetry Input
+              </h3>
+              <span style="font-size:0.75rem; color:#38bdf8; background:rgba(56,189,248,0.1); padding:0.2rem 0.6rem; border-radius:9999px;">No Photo Required</span>
+            </div>
+            
+            <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:1.25rem;">
+              Input quantitative clinical parameters from electronic health records, OCT reports, or fundoscopy telemetry to obtain instant DR severity prediction and manifold placement.
+            </p>
+
+            <!-- Quick Profile Presets -->
+            <div style="margin-bottom:1.5rem;">
+              <span style="font-size:0.75rem; color:var(--text-muted); font-weight:600; text-transform:uppercase;">Load Clinical Profile Template:</span>
+              <div class="preset-selector" style="margin-top:0.4rem;">
+                <button class="preset-btn num-preset-btn" data-num-grade="0">Healthy Normal</button>
+                <button class="preset-btn num-preset-btn" data-num-grade="1">Mild NPDR</button>
+                <button class="preset-btn num-preset-btn" data-num-grade="2">Moderate NPDR</button>
+                <button class="preset-btn num-preset-btn" data-num-grade="3">Severe NPDR</button>
+                <button class="preset-btn num-preset-btn" data-num-grade="4">Proliferative DR</button>
+              </div>
+            </div>
+
+            <!-- Group A: Systemic Demographics & Vitals -->
+            <h4 style="font-size:0.85rem; font-weight:600; color:#38bdf8; margin-bottom:0.85rem; border-bottom:1px solid rgba(255,255,255,0.06); padding-bottom:0.35rem;">
+              1. Systemic Demographics &amp; Vitals
+            </h4>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.25rem;">
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>Patient Age</span>
+                  <strong id="valNumAge">61 yrs</strong>
+                </div>
+                <input type="range" id="numAge" min="30" max="85" value="61" step="1">
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>Diabetes Duration</span>
+                  <strong id="valNumDuration">11 yrs</strong>
+                </div>
+                <input type="range" id="numDuration" min="1" max="35" value="11" step="1">
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>HbA1c Level</span>
+                  <strong id="valNumHba1c">7.9%</strong>
+                </div>
+                <input type="range" id="numHba1c" min="5.0" max="14.0" value="7.9" step="0.1">
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>Systolic Blood Pressure</span>
+                  <strong id="valNumBP">138 mmHg</strong>
+                </div>
+                <input type="range" id="numBP" min="95" max="195" value="138" step="1">
+              </div>
+            </div>
+
+            <!-- Group B: Quantitative Retinal Biomarkers -->
+            <h4 style="font-size:0.85rem; font-weight:600; color:#38bdf8; margin-bottom:0.85rem; border-bottom:1px solid rgba(255,255,255,0.06); padding-bottom:0.35rem;">
+              2. Quantitative Retinal Lesion Parameters
+            </h4>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.25rem;">
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>Microaneurysm Count Est.</span>
+                  <strong id="valNumMA">18</strong>
+                </div>
+                <input type="range" id="numMA" min="0" max="60" value="18" step="1">
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>Hemorrhage Area Ratio</span>
+                  <strong id="valNumHM">1.6%</strong>
+                </div>
+                <input type="range" id="numHM" min="0.0" max="12.0" value="1.6" step="0.1">
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>Hard Exudates Area</span>
+                  <strong id="valNumHE">1.2%</strong>
+                </div>
+                <input type="range" id="numHE" min="0.0" max="8.0" value="1.2" step="0.1">
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>Vessel Density</span>
+                  <strong id="valNumVD">15.2%</strong>
+                </div>
+                <input type="range" id="numVD" min="8.0" max="25.0" value="15.2" step="0.2">
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>Vessel Tortuosity Index</span>
+                  <strong id="valNumTort">14.8</strong>
+                </div>
+                <input type="range" id="numTort" min="5.0" max="30.0" value="14.8" step="0.2">
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <span>Texture Contrast (GLCM)</span>
+                  <strong id="valNumContrast">4.5</strong>
+                </div>
+                <input type="range" id="numContrast" min="0.5" max="12.0" value="4.5" step="0.1">
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button id="btnRunNumericalScreening" class="btn-action" style="width:100%; padding:0.85rem; font-size:0.95rem;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              Run Clinical Diagnostic Analysis
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Right Column: Instant Diagnostic Output & Clinical Recommendations -->
+        <div class="col-span-6">
+          <div id="numericalResultContainer" class="glass-panel" style="display:block;">
+            
+            <div class="diag-card">
+              
+              <!-- Result Header -->
+              <div class="diag-header">
+                <div>
+                  <span style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em;">Diagnostic Assessment</span>
+                  <div style="margin-top:0.35rem;">
+                    <span id="numDiagGradeBadge" class="diag-grade-badge" style="background:rgba(245,158,11,0.15); color:var(--grade-2); border:1px solid rgba(245,158,11,0.5);">
+                      Moderate NPDR (Grade 2)
+                    </span>
+                  </div>
+                </div>
+                <div style="text-align:right;">
+                  <span id="numConfidence" style="font-size:1.15rem; font-weight:700; color:#34d399;">93.4% Confidence</span>
+                  <div style="font-size:0.75rem; color:var(--text-secondary);">Manifold KNN Consensus</div>
+                </div>
+              </div>
+
+              <!-- Clinical Referral Action Recommendation Card -->
+              <div style="background:rgba(15,23,42,0.9); border:1px solid rgba(56,189,248,0.3); border-radius:var(--radius-md); padding:1rem; margin:1rem 0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+                  <h4 id="numReferralAction" style="font-size:0.95rem; font-weight:700; color:#38bdf8;">
+                    Comprehensive Ophthalmology Consultation
+                  </h4>
+                  <span id="numReferralTimeline" style="font-size:0.75rem; color:#fbbf24; font-weight:600;">
+                    Target Window: 3 - 6 Months
+                  </span>
+                </div>
+                <p id="numReferralDetails" style="font-size:0.8rem; color:#cbd5e1; line-height:1.5;">
+                  Moderate NPDR with hard exudates and blot hemorrhages. Optical Coherence Tomography (OCT) recommended to rule out Diabetic Macular Edema (DME). Review glycemic target with endocrinology.
+                </p>
+              </div>
+
+              <!-- Radar Profile Chart -->
+              <div style="height:210px; margin:1.25rem 0;">
+                <canvas id="numericalRadarChart"></canvas>
+              </div>
+
+              <!-- Risk Breakdown Table -->
+              <h4 style="font-size:0.85rem; font-weight:600; color:#cbd5e1; margin-top:0.75rem;">
+                Clinical Biomarker Risk Audit
+              </h4>
+              <table class="biomarker-table">
+                <thead>
+                  <tr>
+                    <th>Clinical Parameter</th>
+                    <th>Value</th>
+                    <th>Risk Category</th>
+                  </tr>
+                </thead>
+                <tbody id="numBiomarkerTableBody">
+                  <tr><td>Microaneurysm Count Est.</td><td><strong>18</strong></td><td><span class="status-pill-mini status-moderate">Moderate</span></td></tr>
+                  <tr><td>Hemorrhage Area Ratio</td><td><strong>1.60%</strong></td><td><span class="status-pill-mini status-moderate">Elevated</span></td></tr>
+                  <tr><td>Hard Exudate Area Ratio</td><td><strong>1.20%</strong></td><td><span class="status-pill-mini status-moderate">Significant</span></td></tr>
+                  <tr><td>Vessel Tortuosity Index</td><td><strong>14.80</strong></td><td><span class="status-pill-mini status-low">Normal</span></td></tr>
+                  <tr><td>Retinal Texture / GLCM Contrast</td><td><strong>4.50</strong></td><td><span class="status-pill-mini status-low">Normal</span></td></tr>
+                </tbody>
+              </table>
+
+              <!-- Jump to 2D/3D Manifold Explorer -->
+              <button id="btnJumpToManifold" class="btn-action" style="width:100%; margin-top:1.25rem; background:linear-gradient(135deg, #0284c7, #0369a1);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="m4.93 4.93 4.24 4.24"></path><path d="m14.83 9.17 4.24-4.24"></path></svg>
+                View Patient Point (★) on 2D / 3D Manifold Explorer &rarr;
+              </button>
+
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ==================== TAB 4: IMAGE UPLOAD SCREENING ==================== -->
+    <div id="tab-screening" class="tab-content">
+      <div class="grid-cols-12">
+        
+        <!-- Left: Upload Box & Presets -->
+        <div class="col-span-5">
+          <div class="glass-panel">
+            <h3 style="font-size:1.1rem; font-weight:600; margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              Upload Retinal Fundus Scan
+            </h3>
+
+            <!-- Dropzone -->
+            <div id="imageDropzone" class="dropzone">
+              <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8">
+                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+                <circle cx="9" cy="9" r="2"></circle>
+                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+              </svg>
+              <h3>Drag &amp; Drop Retinal Image</h3>
+              <p>Supports PNG, JPG, JPEG or TIFF (256x256+)</p>
+              <input type="file" id="fileInput" accept="image/*" style="display:none;">
+            </div>
+
+            <!-- Quick Presets -->
+            <div style="margin-top:1.25rem;">
+              <span style="font-size:0.8rem; color:var(--text-secondary); font-weight:600;">Or Select a Clinical Test Sample:</span>
+              <div class="preset-selector">
+                <button class="preset-btn" data-preset-grade="0">Test Grade 0 (Normal)</button>
+                <button class="preset-btn" data-preset-grade="1">Test Grade 1 (Mild)</button>
+                <button class="preset-btn" data-preset-grade="2">Test Grade 2 (Moderate)</button>
+                <button class="preset-btn" data-preset-grade="3">Test Grade 3 (Severe)</button>
+                <button class="preset-btn" data-preset-grade="4">Test Grade 4 (PDR)</button>
+              </div>
+            </div>
+
+            <div id="analysisStatusText" style="display:none; align-items:center; gap:0.5rem; margin-top:1rem; color:#38bdf8; font-size:0.85rem;">
+              <span class="pulse-dot"></span> Extracting 38-D biomarkers &amp; projecting to manifold...
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Right: Diagnostic AI Screening Report -->
+        <div class="col-span-7">
+          <div id="analysisResultContainer" class="glass-panel" style="display:none;">
+            
+            <div class="diag-card">
+              <div class="diag-header">
+                <div>
+                  <span style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em;">Screening Result</span>
+                  <div style="margin-top:0.35rem;">
+                    <span id="diagGradeBadge" class="diag-grade-badge">Moderate NPDR (Grade 2)</span>
+                  </div>
+                </div>
+                <div style="text-align:right;">
+                  <span id="diagConfidence" style="font-size:1.1rem; font-weight:700; color:#34d399;">94.8% Confidence</span>
+                  <div style="font-size:0.75rem; color:var(--text-secondary);">k-NN Manifold Consensus</div>
+                </div>
+              </div>
+
+              <!-- Retinal Preview & Radar side by side -->
+              <div style="display:grid; grid-template-columns: 160px 1fr; gap:1.25rem; align-items:center; margin:1rem 0;">
+                <div style="text-align:center;">
+                  <img id="analyzedImagePreview" src="assets/showcase_grade_2.png" alt="Analyzed Retina" style="width:145px; height:145px; border-radius:50%; border:3px solid #38bdf8; object-fit:cover; background:#000;">
+                  <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.35rem;">Analyzed Fundus</div>
+                </div>
+
+                <div style="height:190px;">
+                  <canvas id="diagnosticRadarChart"></canvas>
+                </div>
+              </div>
+
+              <!-- Extracted Biomarkers Table -->
+              <h4 style="font-size:0.85rem; font-weight:600; color:#cbd5e1; margin-top:1rem;">
+                Extracted Pathological Biomarkers &amp; Risk Stratification
+              </h4>
+              <table class="biomarker-table">
+                <thead>
+                  <tr>
+                    <th>Biomarker</th>
+                    <th>Measured Value</th>
+                    <th>Clinical Risk</th>
+                  </tr>
+                </thead>
+                <tbody id="diagBiomarkerTableBody">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+
+              <div style="margin-top:1rem; padding:0.75rem; background:rgba(2,132,199,0.12); border-radius:var(--radius-sm); border:1px solid rgba(56,189,248,0.25); font-size:0.775rem; color:#7dd3fc;">
+                <strong>Explainable Projection Notice:</strong> This patient has been projected into the t-SNE &amp; PCA manifolds as the glowing white star (★). Switch to the <strong>Manifold Explorer</strong> tab to inspect its position relative to the 150 clinical cohort patients.
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ==================== TAB 5: OBJECTIVE 3 EVALUATION ==================== -->
+    <div id="tab-evaluation" class="tab-content">
+      <div class="glass-panel" style="margin-bottom:1.5rem;">
+        <h2 style="font-size:1.25rem; font-weight:700; margin-bottom:0.5rem; color:#f8fafc;">
+          Objective 3: Quantitative Evaluation of Retinopathy Severity Separation
+        </h2>
+        <p style="color:var(--text-secondary); font-size:0.875rem; margin-bottom:1.25rem;">
+          Evaluating whether reduced representations preserve and cleanly separate the 5 known retinopathy severity grades. 
+          Comparison across <strong>Original High-D (38-D)</strong>, <strong>Linear PCA (2D &amp; 3D)</strong>, and <strong>Non-Linear t-SNE (2D &amp; 3D)</strong>.
+        </p>
+
+        <!-- Summary Benchmark Table -->
+        <table class="metrics-table">
+          <thead>
+            <tr>
+              <th>Representation Space</th>
+              <th>Dimensions</th>
+              <th>Silhouette Score (&uarr;)</th>
+              <th>Davies-Bouldin Index (&darr;)</th>
+              <th>Calinski-Harabasz Score (&uarr;)</th>
+              <th>k-NN Grade Purity (&uarr;)</th>
+            </tr>
+          </thead>
+          <tbody id="metricsTableBody">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid-cols-12">
+        
+        <!-- Per-grade silhouette -->
+        <div class="col-span-6">
+          <div class="glass-panel">
+            <h3 style="font-size:0.95rem; font-weight:600; margin-bottom:1rem; color:#cbd5e1;">
+              Per-Grade Cluster Separability (Silhouette Analysis)
+            </h3>
+            <div style="height:280px;">
+              <canvas id="silhouetteBarChart"></canvas>
+            </div>
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.5rem;">
+              Higher silhouette scores in t-SNE demonstrate sharper cluster margins, especially separating severe NPDR (Grade 3) and proliferative DR (Grade 4).
+            </div>
+          </div>
+        </div>
+
+        <!-- PCA Scree Plot -->
+        <div class="col-span-6">
+          <div class="glass-panel">
+            <h3 style="font-size:0.95rem; font-weight:600; margin-bottom:1rem; color:#cbd5e1;">
+              PCA Scree Plot &amp; Cumulative Explained Variance
+            </h3>
+            <div style="height:280px;">
+              <canvas id="pcaScreeChart"></canvas>
+            </div>
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.5rem;">
+              The first 3 principal components capture the primary clinical variance, exhibiting an elbow inflection around PC3.
+            </div>
+          </div>
+        </div>
+
+        <!-- PC1 Loadings Bar Chart -->
+        <div class="col-span-12">
+          <div class="glass-panel">
+            <h3 style="font-size:0.95rem; font-weight:600; margin-bottom:1rem; color:#cbd5e1;">
+              Principal Component Feature Loadings: Clinical Explainability
+            </h3>
+            <div style="height:260px;">
+              <canvas id="pcaLoadingsChart"></canvas>
+            </div>
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.5rem;">
+              Positive loadings on PC1 correspond directly to progressive pathological lesions (microaneurysms, hemorrhage ratio, hard exudates), proving that PC1 naturally organizes the retina samples along the true clinical severity axis.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ==================== TAB 6: BIOMARKERS & MATHEMATICAL FORMULATION ==================== -->
+    <div id="tab-biomarkers" class="tab-content">
+      <div class="grid-cols-12">
+        
+        <div class="col-span-6">
+          <div class="glass-panel">
+            <h2 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem; color:#38bdf8;">
+              1. Extracted Retinal Pathological Biomarkers
+            </h2>
+
+            <div class="doc-section">
+              <h4 style="color:#f8fafc; font-size:0.9rem;">🔴 Microaneurysms (MAs) &bull; Earliest Clinical Hallmark</h4>
+              <p>Small round outpouchings of capillary walls resulting from pericyte loss. Detected mathematically via morphological bottom-hat filtering on the inverted green channel, followed by local peak contrast thresholding.</p>
+            </div>
+
+            <div class="doc-section">
+              <h4 style="color:#f8fafc; font-size:0.9rem;">🩸 Retinal Hemorrhages (HMs) &bull; Intraretinal Vascular Rupture</h4>
+              <p>Dot/blot hemorrhages located in the inner nuclear and outer plexiform layers, or flame-shaped hemorrhages in the nerve fiber layer. Quantified via multi-quadrant chromatic segmentation ($R > G$, low luminance) and quadrant variance.</p>
+            </div>
+
+            <div class="doc-section">
+              <h4 style="color:#f8fafc; font-size:0.9rem;">🟡 Hard Exudates (HEs) &bull; Lipoprotein Deposition</h4>
+              <p>Yellow waxy lipid deposits with sharp circumscribed margins leaking from incompetent microvessels. Extracted via morphological top-hat filtering in the $L^*a^*b^*$ and HSV color spaces.</p>
+            </div>
+
+            <div class="doc-section">
+              <h4 style="color:#f8fafc; font-size:0.9rem;">⚪ Cotton Wool Spots (CWSs) &bull; Nerve Fiber Infarctions</h4>
+              <p>Pale greyish-white fluffy lesions caused by local arteriolar occlusion and disruption of axoplasmic transport. Identified by local low gradient variance and elevated green luminance.</p>
+            </div>
+
+            <div class="doc-section">
+              <h4 style="color:#f8fafc; font-size:0.9rem;">🌿 Neovascularization (NV) &bull; Hallmark of Proliferative DR</h4>
+              <p>Fragile abnormal new vessels proliferating across the optic disc (NVD) or retinal arcades (NVE). Quantified through Gabor wavelet vessel gradient magnitude, branching point density, and tortuosity proxies.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-span-6">
+          <div class="glass-panel">
+            <h2 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem; color:#34d399;">
+              2. Mathematical Dimensionality Reduction Formulations
+            </h2>
+
+            <div class="doc-section">
+              <h4 style="color:#f8fafc; font-size:0.9rem;">Principal Component Analysis (PCA)</h4>
+              <p>A linear transformation that finds orthogonal axes of maximal variance by solving the eigendecomposition of the standardized covariance matrix $\Sigma = \frac{1}{N-1} X^T X$:</p>
+              <div class="formula-card">
+                \Sigma v_k = \lambda_k v_k, \quad \text{EVR}_k = \frac{\lambda_k}{\sum_{j=1}^D \lambda_j}
+              </div>
+              <p>PCA preserves global pairwise Euclidean distances and reveals which linear combination of biomarkers accounts for the highest variance.</p>
+            </div>
+
+            <div class="doc-section">
+              <h4 style="color:#f8fafc; font-size:0.9rem;">t-Distributed Stochastic Neighbor Embedding (t-SNE)</h4>
+              <p>A non-linear manifold learning algorithm that converts Euclidean distances between high-dimensional feature vectors into conditional probabilities representing affinities:</p>
+              <div class="formula-card">
+                p_{j|i} = \frac{\exp(-\|x_i - x_j\|^2 / 2\sigma_i^2)}{\sum_{k \neq i}\exp(-\|x_i - x_k\|^2 / 2\sigma_i^2)}, \quad p_{ij} = \frac{p_{j|i} + p_{i|j}}{2N}
+              </div>
+              <p>Low-dimensional affinities $q_{ij}$ follow a heavy-tailed Student-t distribution with 1 degree of freedom to resolve the crowding problem. The map is optimized by minimizing Kullback-Leibler (KL) divergence via gradient descent:</p>
+              <div class="formula-card">
+                \text{KL}(P || Q) = \sum_{i \neq j} p_{ij} \log \frac{p_{ij}}{q_{ij}}
+              </div>
+            </div>
+
+            <div class="doc-section">
+              <h4 style="color:#f8fafc; font-size:0.9rem;">Why t-SNE Outperforms PCA for Medical Diagnosis</h4>
+              <p>Because retinal disease progression is inherently non-linear (subtle capillary microaneurysms do not increase linearly into massive hemorrhages or neovascular fronds), t-SNE's local manifold preservation creates clear cluster boundaries and separates severity grades far better than linear orthogonal projections.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ==================== TAB 7: CLINICAL PROTOCOL & VERIFICATION ==================== -->
+    <div id="tab-thesis" class="tab-content">
+      <div class="glass-panel" style="margin-bottom:1.5rem;">
+        <h2 style="font-size:1.35rem; font-weight:700; margin-bottom:0.5rem; color:#f8fafc;">
+          Clinical System Architecture &amp; Verification Protocol
+        </h2>
+        <div style="font-size:0.875rem; color:var(--text-secondary); line-height:1.7;">
+          <strong>Title:</strong> PCA and t-SNE-Based Visualization of Retinal Image Features for Explainable Diabetic Retinopathy Screening<br>
+          <strong>Domain:</strong> Medical Image Analysis &bull; Unsupervised Learning &bull; Explainable Artificial Intelligence (XAI)<br>
+          <strong>Key Objectives:</strong> (1) High-Dimensional Retinal Biomarker Extraction, (2) PCA &amp; t-SNE Dimensionality Reduction, (3) Quantitative Severity Separation Evaluation.
+        </div>
+      </div>
+
+      <div class="grid-cols-12">
+        
+        <!-- Left: Academic Overview -->
+        <div class="col-span-6">
+          <div class="glass-panel">
+            <h3 style="font-size:1.05rem; font-weight:600; margin-bottom:1rem; color:#38bdf8;">
+              Clinical Rationale &amp; Problem Statement
+            </h3>
+            <p style="font-size:0.85rem; color:#cbd5e1; line-height:1.7; margin-bottom:1rem;">
+              Diabetic Retinopathy (DR) remains the leading cause of preventable blindness among working-age adults globally. While deep convolutional neural networks achieve competitive diagnostic accuracy, their "black-box" nature hinders clinical adoption due to a lack of interpretable pathophysiological reasoning.
+            </p>
+            <p style="font-size:0.85rem; color:#cbd5e1; line-height:1.7; margin-bottom:1rem;">
+              This system introduces an explainable unsupervised screening framework that extracts 38 high-dimensional handcrafted and morphological retinal biomarkers (vascular density, tortuosity, microaneurysm count, hemorrhage area ratio, hard exudate lipid area, and GLCM texture) from fundus images. 
+            </p>
+            <p style="font-size:0.85rem; color:#cbd5e1; line-height:1.7;">
+              Linear PCA and non-linear t-SNE projections are deployed to construct interactive 2D and 3D visual diagnostic manifolds. Rigorous clustering evaluations (Silhouette Score, Davies-Bouldin Index, Calinski-Harabasz Criterion, and Leave-One-Out k-NN Grade Purity) demonstrate that low-dimensional manifolds faithfully preserve ordinal disease severity while providing clinicians with transparent, biomarker-driven explainability.
+            </p>
+
+            <h3 style="font-size:1.05rem; font-weight:600; margin:1.5rem 0 0.75rem; color:#34d399;">
+              Key System Findings &amp; Benchmark Validations
+            </h3>
+            <ul style="font-size:0.85rem; color:#cbd5e1; line-height:1.8; padding-left:1.25rem;">
+              <li><strong>Dimensionality Compression:</strong> Successfully compressed 38-dimensional retinal biomarker vectors into 2D/3D spaces with <strong>75.3% - 78.7% k-NN separation purity</strong>.</li>
+              <li><strong>Manifold Separability:</strong> Non-linear t-SNE achieved superior cluster separation (Silhouette: <strong>0.2516</strong>, Davies-Bouldin: <strong>4.97</strong>) compared to linear PCA (Silhouette: 0.1442, Davies-Bouldin: 18.71).</li>
+              <li><strong>Clinical Interpretability:</strong> PCA loadings confirmed that PC1 aligns with primary hemorrhagic and microvascular lesion burden, creating an intuitive severity axis.</li>
+              <li><strong>Interactive Decision Support:</strong> Built a complete real-time clinical web dashboard supporting both live image uploads and purely numerical EHR biomarker calculations with instant manifold projection.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Right: Technical Q&A Guide -->
+        <div class="col-span-6">
+          <div class="glass-panel">
+            <h3 style="font-size:1.05rem; font-weight:600; margin-bottom:1rem; color:#f59e0b;">
+              Frequently Asked Technical Questions &bull; System Defense
+            </h3>
+
+            <div class="viva-card">
+              <div class="viva-question">
+                <span>Q1:</span> Why deploy both PCA and t-SNE instead of just one?
+              </div>
+              <div class="viva-answer">
+                <strong>Answer:</strong> PCA is a linear, global variance-maximizing technique that provides orthogonal axes whose feature loadings are directly interpretable (explaining which biomarkers drive PC1). In contrast, t-SNE is a non-linear, local-neighborhood-preserving technique that unfolds complex non-linear biological manifolds, providing significantly better visual cluster separation for distinct clinical grades. Using both provides the best of both worlds: interpretability (PCA) and high cluster discriminability (t-SNE).
+              </div>
+            </div>
+
+            <div class="viva-card">
+              <div class="viva-question">
+                <span>Q2:</span> How do you handle out-of-sample projection for a new test retinal image or numerical patient in t-SNE?
+              </div>
+              <div class="viva-answer">
+                <strong>Answer:</strong> Because standard t-SNE is a non-parametric embedding, it does not have a closed-form projection function. We implemented a robust k-NN kernel manifold interpolation: we locate the new patient's $k=5$ nearest neighbors in the scaled 38-D feature space and interpolate their t-SNE coordinates using distance-weighted softmax affinity weights.
+              </div>
+            </div>
+
+            <div class="viva-card">
+              <div class="viva-question">
+                <span>Q3:</span> What is the clinical significance of the t-SNE Perplexity parameter?
+              </div>
+              <div class="viva-answer">
+                <strong>Answer:</strong> Perplexity is related to the effective number of nearest neighbors that each point considers when constructing conditional probabilities ($p_{j|i}$). Low perplexity focuses exclusively on fine local structure, while high perplexity accounts for wider global geometry. In our experiments, a perplexity of 25-30 yielded the optimal balance for 150 patients.
+              </div>
+            </div>
+
+            <div class="viva-card">
+              <div class="viva-question">
+                <span>Q4:</span> How does your system evaluate cluster separation quantitatively?
+              </div>
+              <div class="viva-answer">
+                <strong>Answer:</strong> We evaluated separation using four standard unsupervised and supervised validation metrics: (1) Silhouette Score (cohesion vs separation), (2) Davies-Bouldin Index (ratio of within-cluster scatter to separation), (3) Calinski-Harabasz Variance Ratio Criterion, and (4) Leave-One-Out k-NN classification purity on the 2D coordinates.
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Deep-Dive Patient Drawer -->
+  <div id="patientDrawer" class="drawer">
+    <button id="drawerClose" class="drawer-close">&times;</button>
+    <h3 id="drawerPatientId" style="font-size:1.1rem; font-weight:700; color:#fff; margin-bottom:1rem;">RET-1001</h3>
+
+    <div style="text-align:center; margin-bottom:1.25rem;">
+      <img id="drawerPatientImg" src="assets/showcase_grade_0.png" alt="Retina" style="width:160px; height:160px; border-radius:50%; border:3px solid #38bdf8; object-fit:cover; background:#000;">
+    </div>
+
+    <!-- Demographics -->
+    <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:0.85rem; margin-bottom:1.25rem;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; font-size:0.8rem;">
+        <div><span style="color:var(--text-muted)">Age:</span> <strong id="drawerAge">54</strong></div>
+        <div><span style="color:var(--text-muted)">Diabetes:</span> <strong id="drawerDuration">8 yrs</strong></div>
+        <div><span style="color:var(--text-muted)">HbA1c:</span> <strong id="drawerHba1c">7.2%</strong></div>
+        <div><span style="color:var(--text-muted)">Blood Pressure:</span> <strong id="drawerBP">135 mmHg</strong></div>
+      </div>
+      <div id="drawerCoords" style="margin-top:0.5rem;"></div>
+    </div>
+
+    <!-- Radar Chart -->
+    <h4 style="font-size:0.85rem; font-weight:600; color:#cbd5e1; margin-bottom:0.5rem;">Biomarker Radar Profile</h4>
+    <div style="height:190px; margin-bottom:1.25rem;">
+      <canvas id="patientRadarChart"></canvas>
+    </div>
+
+    <!-- Biomarkers Table -->
+    <h4 style="font-size:0.85rem; font-weight:600; color:#cbd5e1; margin-bottom:0.5rem;">Extracted Biomarker Measurements</h4>
+    <table class="biomarker-table" style="font-size:0.775rem;">
+      <tbody id="drawerBiomarkers"></tbody>
+    </table>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/assets.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
