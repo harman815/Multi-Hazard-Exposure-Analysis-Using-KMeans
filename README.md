@@ -1,6 +1,5 @@
 # PCA and t-SNE-Based Visualization of Retinal Image Features for Explainable Diabetic Retinopathy Screening
-
-**B.Tech Final Year Capstone Project**  
+ 
 *Department of Computer Science & Engineering / Artificial Intelligence & Data Science*  
 *Specialization: Medical Image Computing, Unsupervised Learning & Explainable AI (XAI)*
 
